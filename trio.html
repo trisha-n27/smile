@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Friendship Trio Tester</title>
+    <style>
+        /* Soft, cute pastel gradient background */
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ffe5ec, #ffebee, #e8f0fe);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Animated ambient floating emojis */
+        .floating-emoji {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.3;
+            user-select: none;
+            pointer-events: none;
+            animation: floatUpDown 5s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatUpDown {
+            0% { transform: translateY(0px) rotate(0deg); }
+            100% { transform: translateY(-20px) rotate(15deg); }
+        }
+
+        /* Layout positioning for decorative emojis */
+        .e1 { top: 10%; left: 10%; animation-delay: 0s; }
+        .e2 { top: 15%; right: 10%; animation-delay: 1s; }
+        .e3 { bottom: 15%; left: 8%; animation-delay: 2s; }
+        .e4 { bottom: 10%; right: 12%; animation-delay: 1.5s; }
+
+        /* Core application interface card */
+        .trio-card {
+            background: white;
+            padding: 35px;
+            border-radius: 24px;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.05);
+            border: 3px dashed #ffb6c1;
+            text-align: center;
+            width: 380px;
+            max-width: 90vw;
+            z-index: 10;
+        }
+
+        h1 {
+            color: #ff6b8b;
+            font-size: 2.2rem;
+            margin-top: 0;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #7b8a99;
+            font-size: 0.95rem;
+            margin-bottom: 25px;
+        }
+
+        /* Input field formatting */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            padding: 14px;
+            font-size: 1.1rem;
+            border: 2px solid #ffe0e6;
+            border-radius: 12px;
+            outline: none;
+            text-align: center;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        input:focus {
+            border-color: #ff6b8b;
+            box-shadow: 0 0 8px rgba(255, 107, 139, 0.2);
+        }
+
+        /* Action button styling */
+        .test-btn {
+            background-color: #ff6b8b;
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(255, 107, 139, 0.3);
+        }
+
+        .test-btn:hover {
+            transform: translateY(-2px);
+            background-color: #ff5276;
+        }
+
+        /* Dynamic results display window */
+        .result-box {
+            display: none;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px dotted #ffe0e6;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .trio-display {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4a5568;
+            margin-bottom: 15px;
+        }
+
+        .badge {
+            background-color: #e3fafc;
+            color: #0b7285;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 15px;
+            border: 1px solid #99e9f2;
+        }
+
+        .message {
+            color: #616e7f;
+            line-height: 1.5;
+            font-size: 1.05rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient floating background context decorations -->
+    <div class="floating-emoji e1">✨</div>
+    <div class="floating-emoji e2">💖</div>
+    <div class="floating-emoji e3">🍕</div>
+    <div class="floating-emoji e4">🦄</div>
+
+    <!-- Core App Interface -->
+    <div class="trio-card">
+        <h1>Trio Tester! 💫</h1>
+        <div class="subtitle">Enter the 3 names to verify the ultimate bond!</div>
+
+        <div class="input-group">
+            <input type="text" id="name1" placeholder="Your Name ✨" autocomplete="off">
+            <input type="text" id="name2" placeholder="Friend 1 Name 👯‍♂️" autocomplete="off">
+            <input type="text" id="name3" placeholder="Friend 2 Name 🧸" autocomplete="off">
+        </div>
+
+        <button class="test-btn" id="calculateBtn">Test Dynamic Bond! 🎉</button>
+
+        <!-- Hidden container node revealed by script processing -->
+        <div class="result-box" id="resultContainer">
+            <div class="trio-display" id="trioNames">Name + Name + Name</div>
+            <div class="badge">🔒 Verified BFF Trio! 🔒</div>
+            <div class="message" id="trioMessage">Loading sweet text module...</div>
+        </div>
+    </div>
+
+    <script>
+        const btn = document.getElementById('calculateBtn');
+        const resultBox = document.getElementById('resultContainer');
+        const trioNamesDisplay = document.getElementById('trioNames');
+        const trioMessageDisplay = document.getElementById('trioMessage');
+
+        // Pool array holding variations of cute messages to dynamically pick from
+        const cuteMessages = [
+            "The universe looked at you three and said: 'Yep, they are going to cause absolute chaos together!' 🍟🥤🍔",
+            "Unstoppable energy! You guys share a single brain cell and it's beautiful. Never stop laughing! 🧠💫✨",
+            "A bond sturdier than superglue. 100% certified soulmates in friend form! 🥹❤️🔒",
+            "From late-night gossiping to inside jokes nobody else understands. The ultimate trio team! 👑💅🔮",
+            "You three match each other's crazy perfectly. A rare, golden friendship tier! 🧸🍭🌸"
+        ];
+
+        btn.addEventListener('click', () => {
+            // Read target input states directly
+            const n1 = document.getElementById('name1').value.trim();
+            const n2 = document.getElementById('name2').value.trim();
+            const n3 = document.getElementById('name3').value.trim();
+
+            // Simple validation error boundary handling
+            if (!n1 || !n2 || !n3) {
+                alert("Please fill in all three names to check the trio bond! 🥺💖");
+                return;
+            }
+
+            // Update display layout with names wrapped in emojis
+            trioNamesDisplay.innerText = `${n1} + ${n2} + ${n3} 💖`;
+
+            // Randomly select one of our cute messages using basic math scaling
+            const randomIndex = Math.floor(Math.random() * cuteMessages.length);
+            trioMessageDisplay.innerText = cuteMessages[randomIndex];
+
+            // Change element display rule to trigger CSS transition visibility animations
+            resultBox.style.display = 'block';
+        });
+    </script>
+
+</body>
+</html>
