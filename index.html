@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cheer Up Simulator</title>
+    <style>
+        /* Setup base pastel chalkboard look */
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Arial', sans-serif;
+            background-color: #f7f9fc;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Ambient floating background doodles */
+        .doodle {
+            position: absolute;
+            font-size: 2.5rem;
+            opacity: 0.25;
+            user-select: none;
+            pointer-events: none;
+            animation: float 6s ease-in-out infinite alternate;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            100% { transform: translateY(-15px) rotate(10deg); }
+        }
+
+        /* Specific positions for background doodle anchors */
+        .d1 { top: 10%; left: 15%; animation-delay: 0s; }
+        .d2 { top: 15%; right: 15%; animation-delay: 1s; }
+        .d3 { bottom: 15%; left: 12%; animation-delay: 2s; }
+        .d4 { bottom: 20%; right: 18%; animation-delay: 1.5s; }
+        .d5 { top: 45%; left: 8%; animation-delay: 0.5s; }
+        .d6 { top: 50%; right: 8%; animation-delay: 2.5s; }
+
+        /* Interface layout containers */
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 3px dashed #cbd5e1;
+            text-align: center;
+            max-width: 85vw;
+            z-index: 10;
+        }
+
+        h1 {
+            color: #475569;
+            font-size: 2.8rem;
+            margin-top: 0;
+            margin-bottom: 35px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            justify-content: center;
+            min-height: 150px;
+        }
+
+        /* Styling buttons to look hand-drawn and soft */
+        button {
+            padding: 18px 36px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            outline: none;
+        }
+
+        #yesBtn {
+            background-color: #fca5a5;
+            color: #7f1d1d;
+            border-color: #f87171;
+        }
+
+        #noBtn {
+            background-color: #86efac;
+            color: #14532d;
+            border-color: #4ade80;
+            transform-origin: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Doodles -->
+    <div class="doodle d1">🌸</div>
+    <div class="doodle d2">☁️</div>
+    <div class="doodle d3">🧸</div>
+    <div class="doodle d4">✨</div>
+    <div class="doodle d5">🎨</div>
+    <div class="doodle d6">🐱</div>
+
+    <!-- Main Game Window -->
+    <div class="card">
+        <h1 id="question">Are you sad?</h1>
+        <div class="btn-container">
+            <button id="yesBtn">YES</button>
+            <button id="noBtn">NO</button>
+        </div>
+    </div>
+
+    <script>
+        const yesButton = document.getElementById('yesBtn');
+        const noButton = document.getElementById('noBtn');
+        const mainQuestion = document.getElementById('question');
+
+        let clickCounter = 0;
+        let noScale = 1;
+        let yesScale = 1;
+
+        yesButton.addEventListener('click', () => {
+            clickCounter++;
+
+            // Step tracking for scale and text mutations
+            if (clickCounter === 1) {
+                mainQuestion.innerText = "Don't be sad pleaseeeee 🥺";
+                noButton.innerText = "NO, I'm okay now!";
+                
+                // Adjust sizing scales
+                noScale += 0.6;
+                yesScale -= 0.25;
+            } 
+            else if (clickCounter === 2) {
+                mainQuestion.innerText = "Smileeeeeeee ;) ✨";
+                noButton.innerText = "I am smiling!! 😄";
+                
+                // Make NO massive, shrink YES heavily
+                noScale += 0.8;
+                yesScale -= 0.3;
+            } 
+            else {
+                // Final state loop iteration handling
+                mainQuestion.innerText = "There we go! Hugs incoming! 🤗💖";
+                yesButton.style.display = 'none';
+                noScale += 0.5;
+            }
+
+            // Apply calculated visual CSS transforms
+            noButton.style.transform = `scale(${noScale})`;
+            yesButton.style.transform = `scale(${yesScale})`;
+        });
+
+        // Event script closure rule logic if they click the growing NO choice
+        noButton.addEventListener('click', () => {
+            mainQuestion.innerText = "Yay! Mission accomplished! 🎉🥳⭐";
+            yesButton.style.display = 'none';
+            noButton.style.transform = 'scale(1)';
+            noButton.innerText = "YIPPEE!";
+            noButton.style.backgroundColor = '#67e8f9';
+            noButton.style.color = '#164e63';
+            noButton.style.borderColor = '#22d3ee';
+        });
+    </script>
+
+</body>
+</html>
